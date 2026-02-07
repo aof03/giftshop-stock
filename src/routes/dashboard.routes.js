@@ -1,48 +1,35 @@
-const express = require('express');
+const express = require("express");
+const dashboardController = require("../controllers/dashboard.controller");
+const authenticateToken = require("../middlewares/auth.middleware");
+const authorizeRole = require("../middlewares/authorizeRole");
+
+// filepath: c:\Users\AA MobileWacht\giftshop-stock\src\routes\dashboard.routes.js
 const router = express.Router();
 
-const dashboardController = require('../controllers/dashboard.controller');
-const { authenticateToken } = require('../middlewares/auth.middleware');
-const { adminOnly } = require('../middlewares/admin.middleware');
 
-/**
- * 📊 Summary รวมทุกอย่าง
- * GET /api/dashboard/summary
- */
+
+/* GET dashboard summary - admin only */
 router.get(
-  '/summary',
+  "/summary",
   authenticateToken,
-  adminOnly,
+  authorizeRole("admin"),
   dashboardController.getDashboardSummary
 );
 
-/**
- * 📈 กราฟยอดขาย 7 วันย้อนหลัง
- * GET /api/dashboard/sales-7-days
- */
+/* GET sales last 7 days */
 router.get(
-  '/sales-7-days',
+  "/sales-7days",
   authenticateToken,
-  adminOnly,
+  authorizeRole("admin", "staff"),
   dashboardController.getSalesLast7Days
 );
 
+/* GET top revenue products */
 router.get(
-  '/top-products',
+  "/top-revenue",
   authenticateToken,
-  adminOnly,
+  authorizeRole("admin", "staff"),
   dashboardController.getTopRevenueProducts
-)
-
-/**
- * 🚨 Low stock alert
- * GET /api/dashboard/low-stock
- */
-router.get(
-  '/low-stock',
-  authenticateToken,
-  adminOnly,
-  dashboardController.getLowStockAlert
 );
 
 module.exports = router;

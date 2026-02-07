@@ -1,15 +1,195 @@
-const pool = require('../db/pool');
+const pool = require("../db/pool");
 
+/* ===========================
+   GET ALL PRODUCTS
+=========================== */
+exports.getProducts = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM products ORDER BY id DESC`
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error("GET PRODUCTS ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/* ===========================
+   GET PRODUCT BY ID
+=========================== */
+exports.getProductById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const result = await pool.query(
+      `SELECT * FROM products WHERE id = $1`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("GET PRODUCT ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/* ===========================
+   CREATE PRODUCT
+=========================== */
 exports.createProduct = async (req, res) => {
-  const { name, description, category_id, cost_price, sell_price } = req.body;
+  try {
+    const { name, description, category_id, cost_price, sell_price } = req.body;
 
-  const result = await pool.query(
-    `INSERT INTO products
-     (name, description, category_id, cost_price, sell_price)
-     VALUES ($1, $2, $3, $4, $5)
-     RETURNING *`,
-    [name, description, category_id, cost_price, sell_price]
-  );
+    // ✅ Validation
+    if (!name || !cost_price || !sell_price) {
+      return res.status(400).json({
+        message: "Name, cost_price, sell_price are required",
+      });
+    }
 
-  res.json(result.rows[0]);
+    const result = await pool.query(
+      `INSERT INTO products
+        (name, description, category_id, cost_price, sell_price)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [name, description || "", category_id || null, cost_price, sell_price]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error("CREATE PRODUCT ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/* ===========================
+   UPDATE PRODUCT
+=========================== */
+exports.updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, description, category_id, cost_price, sell_price } = req.body;
+
+    const result = await pool.query(
+      `UPDATE products
+       SET name=$1,
+           description=$2,
+           category_id=$3,
+           cost_price=$4,
+           sell_price=$5
+       WHERE id=$6
+       RETURNING *`,
+      [name, description, category_id, cost_price, sell_price, id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("UPDATE PRODUCT ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/* ===========================
+   DELETE PRODUCT
+=========================== */
+exports.deleteProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const result = await pool.query(
+      `DELETE FROM products WHERE id=$1 RETURNING *`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    res.json({ message: "Product deleted successfully" });
+  } catch (err) {
+    console.error("DELETE PRODUCT ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/* ===========================
+   STOCK IN
+=========================== */
+exports.stockIn = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const qty = parseInt(req.body.qty);
+
+    // ✅ Validate qty
+    if (!qty || qty <= 0) {
+      return res.status(400).json({
+        message: "qty must be a positive number",
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE products
+       SET stock = stock + $1
+       WHERE id=$2
+       RETURNING *`,
+      [qty, id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("STOCK IN ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/* ===========================
+   STOCK OUT
+=========================== */
+exports.stockOut = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const qty = parseInt(req.body.qty);
+
+    // ✅ Validate qty
+    if (!qty || qty <= 0) {
+      return res.status(400).json({
+        message: "qty must be a positive number",
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE products
+       SET stock = stock - $1
+       WHERE id=$2 AND stock >= $1
+       RETURNING *`,
+      [qty, id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(400).json({
+        message: "Not enough stock or product not found",
+      });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("STOCK OUT ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
 };

@@ -1,35 +1,36 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const stockController = require('../controllers/stock.controller');
-const { authenticateToken } = require('../middlewares/auth.middleware');
-const { adminOnly } = require('../middlewares/admin.middleware');
-const { staffOrAdmin } = require('../middlewares/staff.middleware');
 
-router.get('/', stockController.getStock);
-router.post('/in', stockController.stockIn);
-router.post('/out', stockController.stockOut);
-router.get('/', authenticateToken, stockController.getStock);
+const stockController = require("../controllers/stock.controller");
 
-// 👁️ ดู stock (staff + admin)
+const authenticateToken = require("../middlewares/auth.middleware");
+const authorizeRole = require("../middlewares/authorizeRole");
+
+/* ============================
+   STOCK ROUTES
+============================ */
+
+/* 👁️ ดู Stock (staff + admin) */
 router.get(
-  '/',
+  "/",
   authenticateToken,
-  staffOrAdmin,
+  authorizeRole("admin", "staff"),
   stockController.getStock
 );
-// 🔐 รับสินค้าเข้า (admin เท่านั้น)
+
+/* 📥 Stock In (admin เท่านั้น) */
 router.post(
-  '/in',
+  "/in",
   authenticateToken,
-  adminOnly,
+  authorizeRole("admin"),
   stockController.stockIn
 );
 
-// 🔐 ตัด stock (admin เท่านั้น)
+/* 📤 Stock Out (admin เท่านั้น) */
 router.post(
-  '/out',
+  "/out",
   authenticateToken,
-  adminOnly,
+  authorizeRole("admin"),
   stockController.stockOut
 );
 

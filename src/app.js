@@ -17,7 +17,7 @@ app.use(express.json());
 
 app.use('/api/stock', stockRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/products', productRoutes);
+app.use("/api/products", productRoutes);
 app.use('/api/variants', variantRoutes); 
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/sales', require('./routes/sales.routes'));

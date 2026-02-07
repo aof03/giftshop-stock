@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const refundController = require('../controllers/refund.controller');
-const { authenticateToken } = require('../middlewares/auth.middleware');
+const authenticateToken = require('../middlewares/auth.middleware');
 const { staffOrAdmin } = require('../middlewares/staff.middleware');
 
 router.post(

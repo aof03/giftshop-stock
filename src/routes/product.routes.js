@@ -1,7 +1,59 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const controller = require('../controllers/product.controller');
 
-router.post('/', controller.createProduct);
+const productController = require("../controllers/product.controller");
+
+const authenticateToken = require("../middlewares/auth.middleware");
+const authorizeRole = require("../middlewares/authorizeRole");
+
+/* ===========================
+   PRODUCT ROUTES
+=========================== */
+
+/* GET all products */
+router.get("/", authenticateToken, productController.getProducts);
+
+/* GET product by id */
+router.get("/:id", authenticateToken, productController.getProductById);
+
+/* CREATE product (admin only) */
+router.post(
+  "/",
+  authenticateToken,
+  authorizeRole("admin"),
+  productController.createProduct
+);
+
+/* UPDATE product (admin only) */
+router.put(
+  "/:id",
+  authenticateToken,
+  authorizeRole("admin"),
+  productController.updateProduct
+);
+
+/* DELETE product (admin only) */
+router.delete(
+  "/:id",
+  authenticateToken,
+  authorizeRole("admin"),
+  productController.deleteProduct
+);
+
+/* STOCK IN (admin + staff) */
+router.post(
+  "/:id/stock-in",
+  authenticateToken,
+  authorizeRole("admin", "staff"),
+  productController.stockIn
+);
+
+/* STOCK OUT (admin + staff) */
+router.post(
+  "/:id/stock-out",
+  authenticateToken,
+  authorizeRole("admin", "staff"),
+  productController.stockOut
+);
 
 module.exports = router;
