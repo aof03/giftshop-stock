@@ -6,6 +6,8 @@ import Dashboard from "./pages/Dashboard";
 
 import ProductsPage from "./pages/ProductsPage";
 import StockPage from "./pages/StockPage";
+import PosPage from "./pages/POSPages";
+
 
 import PrivateRoute from "./routes/PrivateRoute";
 
@@ -45,6 +47,16 @@ export default function App() {
           element={
             <PrivateRoute>
               <StockPage />
+            </PrivateRoute>
+          }
+        />
+
+        {/* ✅ POS ต้อง Protected */}
+        <Route
+          path="/pos"
+          element={
+            <PrivateRoute>
+              <PosPage />
             </PrivateRoute>
           }
         />

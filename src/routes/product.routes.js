@@ -13,6 +13,10 @@ const authorizeRole = require("../middlewares/authorizeRole");
 /* GET all products */
 router.get("/", authenticateToken, productController.getProducts);
 
+/* GET products by search (specific routes first) */
+router.get("/search", authenticateToken, productController.searchProducts);
+router.get("/barcode/:code", authenticateToken, productController.getByBarcode);
+
 /* GET product by id */
 router.get("/:id", authenticateToken, productController.getProductById);
 

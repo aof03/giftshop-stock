@@ -71,6 +71,9 @@ export default function ProductForm({ onSubmit, editingProduct }) {
         onChange={handleChange}
         className="w-full border p-2"
       />
+      <input type="barcode" name="barcode" placeholder="Barcode" className="w-ful
+      l border p-2" />
+      
 
       <button className="bg-black text-white px-4 py-2 rounded">
         Save

@@ -36,6 +36,18 @@ export default function Navbar() {
         <Link style={linkStyle} to="/refunds">
           Refunds
         </Link>
+        <Link style={linkStyle} to="/stock">
+          Stock
+        </Link>
+        <Link style={linkStyle} to="/pos">
+          POS
+        </Link>
+        <Link style={linkStyle} to="/reports">
+          Reports
+        </Link>
+        <Link style={linkStyle} to="/settings">
+          Settings
+        </Link>
 
         <button onClick={handleLogout} style={logoutStyle}>
           Logout

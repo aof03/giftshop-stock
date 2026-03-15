@@ -6,9 +6,11 @@ export default function ProductTable({ products, onEdit, onDelete }) {
           <th className="border p-2">Name</th>
           <th className="border p-2">Cost</th>
           <th className="border p-2">Sell</th>
+          <th className="border p-2">barcode</th>
           <th className="border p-2">Actions</th>
+          <th className="border p-2">Barcode</th>
         </tr>
-      </thead>
+                </thead>
 
       <tbody>
         {products.map((p) => (
